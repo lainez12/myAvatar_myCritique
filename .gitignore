@@ -1,0 +1,7 @@
+.idea/
+*.Identifier
+**/vendor/
+composer.lock
+.vscode
+.phpunit.result.cache
+phpunit.xml

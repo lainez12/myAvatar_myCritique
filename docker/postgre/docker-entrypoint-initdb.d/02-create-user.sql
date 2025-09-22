@@ -1,0 +1,2 @@
+CREATE USER user WITH PASSWORD 'password';
+GRANT ALL PRIVILEGES ON DATABASE my_avatar TO user;

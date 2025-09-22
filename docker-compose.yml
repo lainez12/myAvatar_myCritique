@@ -1,0 +1,25 @@
+services:
+  apache:
+    build:
+      context: ./docker/apache
+      dockerfile: Dockerfile
+    ports:
+      - "8888:80"
+    volumes:
+      - .:/var/www/html
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    depends_on:
+      - postgre
+
+  postgre:
+    build:
+      context: ./docker/postgre
+      dockerfile: Dockerfile
+    ports:
+      - "5432:5432"
+    environment:
+      environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: my_avatar
