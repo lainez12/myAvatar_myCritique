@@ -6,7 +6,7 @@ services:
     ports:
       - "8888:80"
     volumes:
-      - .:/var/www/html
+      - ./my_avatar:/var/www/html
     extra_hosts:
       - host.docker.internal:host-gateway
     depends_on:
@@ -19,7 +19,6 @@ services:
     ports:
       - "5432:5432"
     environment:
-      environment:
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: password
+      POSTGRES_USER: userbd
+      POSTGRES_PASSWORD: changeme
       POSTGRES_DB: my_avatar
