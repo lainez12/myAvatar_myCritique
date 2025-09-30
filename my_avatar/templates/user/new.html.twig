@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer un utilisateur{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-center align-items-center min-vh-100 bg-blue">
+    <div class="form-card">
+        <h1>Créer un utilisateur</h1>
+
+        {{ form_start(form) }}
+            {% for child in form %}
+                <div class="mb-3">
+                    {{ form_label(child, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                    {{ form_widget(child, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(child, {'attr': {'class': 'text-danger'}}) }}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary w-100 py-2">Créer</button>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}
