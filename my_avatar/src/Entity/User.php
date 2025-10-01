@@ -35,6 +35,9 @@ class User
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $num_ss = null;
 
+    #[ORM\Column(length: 255)]
+    private ?string $mdphash = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -120,6 +123,18 @@ class User
     public function setNumSs(?string $num_ss): static
     {
         $this->num_ss = $num_ss;
+
+        return $this;
+    }
+
+    public function getMdphash(): ?string
+    {
+        return $this->mdphash;
+    }
+
+    public function setMdphash(string $mdphash): static
+    {
+        $this->mdphash = $mdphash;
 
         return $this;
     }

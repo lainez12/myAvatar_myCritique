@@ -1,0 +1,41 @@
+{# templates/security/login.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-center align-items-center min-vh-100 bg-blue">
+    <div class="form-card">
+        <h1 class="h4 mb-4 text-primary text-center">Se connecter</h1>
+
+        {# Affichage des messages flash #}
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label == 'danger' ? 'danger' : (label == 'success' ? 'success' : 'info') }}" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        {{ form_start(loginForm) }}
+            <div class="mb-3">
+                {{ form_label(loginForm.email, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                {{ form_widget(loginForm.email, {'attr': {'class': 'form-control'}}) }}
+                {{ form_errors(loginForm.email) }}
+            </div>
+
+            <div class="mb-3">
+                {{ form_label(loginForm.password, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                {{ form_widget(loginForm.password, {'attr': {'class': 'form-control'}}) }}
+                {{ form_errors(loginForm.password) }}
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2">Se connecter</button>
+        {{ form_end(loginForm) }}
+
+        <div class="mt-3 text-center">
+            <a href="{{ path('user_new') }}" class="small text-secondary">Créer un compte</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

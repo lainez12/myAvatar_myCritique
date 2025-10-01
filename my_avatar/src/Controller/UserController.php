@@ -20,6 +20,8 @@ class UserController extends AbstractController
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
+            $hashedPassword = hash('sha256', $user->getMdpHash());
+    $user->setMdpHash($hashedPassword);
             $em->persist($user);
             $em->flush();
 
