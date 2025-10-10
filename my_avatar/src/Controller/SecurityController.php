@@ -16,7 +16,6 @@ class SecurityController extends AbstractController
     {
         $session = $request->getSession();
 
-        // Redirige si l'utilisateur est déjà connecté
         if ($session->get('user_id')) {
             return $this->redirectToRoute('app_home');
         }
@@ -27,25 +26,34 @@ class SecurityController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
             $email = $data['email'];
-            $password = $form->get('password')->getData();
+              $password = $form->get('password')->getData(); 
+
 
             $user = $userRepository->findOneBy(['email' => $email]);
 
-            if (!$user) {
+            if (!$user || !hash_equals($user->getMdpHash(), hash('sha256', $password))) {
+                if ($request->isXmlHttpRequest()) {
+                    return $this->json([
+                        'status' => 'error',
+                        'message' => 'Email ou mot de passe incorrect.'
+                    ]);
+                }
+
                 $this->addFlash('danger', 'Email ou mot de passe incorrect.');
             } else {
-                // Vérifie le mot de passe haché SHA-256
-                $hashed = hash('sha256', $password);
-                if (hash_equals($user->getMdpHash(), $hashed)) {
-                    // Authentification réussie -> stocke l'utilisateur en session
-                    $session->set('user_id', $user->getId());
-                    $session->set('user_email', $user->getEmail());
+                $session->set('user_id', $user->getId());
+                $session->set('user_email', $user->getEmail());
 
-                    $this->addFlash('success', 'Connecté avec succès.');
-                    return $this->redirectToRoute('app_home');
-                } else {
-                    $this->addFlash('danger', 'Email ou mot de passe incorrect.');
+                if ($request->isXmlHttpRequest()) {
+                    return $this->json([
+                        'status' => 'success',
+                        'message' => 'Connecté avec succès.',
+                        'redirect' => $this->generateUrl('app_home')
+                    ]);
                 }
+
+                $this->addFlash('success', 'Connecté avec succès.');
+                return $this->redirectToRoute('app_home');
             }
         }
 
