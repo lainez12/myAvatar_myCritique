@@ -16,12 +16,10 @@ class HomeController extends AbstractController
         $session = $request->getSession();
         $userId = $session->get('user_id');
 
-        // Si l'utilisateur n'est pas connecté, redirige vers la page login
         if (!$userId) {
             return $this->redirectToRoute('app_login');
         }
 
-        // Récupérer l'utilisateur depuis la base
         $user = $userRepository->find($userId);
 
         return $this->render('home/index.html.twig', [

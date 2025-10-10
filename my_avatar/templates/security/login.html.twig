@@ -8,16 +8,9 @@
     <div class="form-card">
         <h1 class="h4 mb-4 text-primary text-center">Se connecter</h1>
 
-        {# Affichage des messages flash #}
-        {% for label, messages in app.flashes %}
-            {% for message in messages %}
-                <div class="alert alert-{{ label == 'danger' ? 'danger' : (label == 'success' ? 'success' : 'info') }}" role="alert">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endfor %}
+        
 
-        {{ form_start(loginForm) }}
+        {{ form_start(loginForm, {'attr': {'data-turbo': 'false'}}) }}
             <div class="mb-3">
                 {{ form_label(loginForm.email, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
                 {{ form_widget(loginForm.email, {'attr': {'class': 'form-control'}}) }}

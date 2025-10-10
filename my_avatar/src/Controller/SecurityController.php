@@ -16,7 +16,6 @@ class SecurityController extends AbstractController
     {
         $session = $request->getSession();
 
-        // Redirige si l'utilisateur est déjà connecté
         if ($session->get('user_id')) {
             return $this->redirectToRoute('app_home');
         }
@@ -34,10 +33,8 @@ class SecurityController extends AbstractController
             if (!$user) {
                 $this->addFlash('danger', 'Email ou mot de passe incorrect.');
             } else {
-                // Vérifie le mot de passe haché SHA-256
                 $hashed = hash('sha256', $password);
                 if (hash_equals($user->getMdpHash(), $hashed)) {
-                    // Authentification réussie -> stocke l'utilisateur en session
                     $session->set('user_id', $user->getId());
                     $session->set('user_email', $user->getEmail());
 
@@ -48,6 +45,7 @@ class SecurityController extends AbstractController
                 }
             }
         }
+        
 
         return $this->render('security/login.html.twig', [
             'loginForm' => $form->createView(),
