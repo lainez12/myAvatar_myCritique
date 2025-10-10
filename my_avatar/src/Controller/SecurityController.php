@@ -26,26 +26,36 @@ class SecurityController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
             $email = $data['email'];
-            $password = $form->get('password')->getData();
+              $password = $form->get('password')->getData(); 
+
 
             $user = $userRepository->findOneBy(['email' => $email]);
 
-            if (!$user) {
+            if (!$user || !hash_equals($user->getMdpHash(), hash('sha256', $password))) {
+                if ($request->isXmlHttpRequest()) {
+                    return $this->json([
+                        'status' => 'error',
+                        'message' => 'Email ou mot de passe incorrect.'
+                    ]);
+                }
+
                 $this->addFlash('danger', 'Email ou mot de passe incorrect.');
             } else {
-                $hashed = hash('sha256', $password);
-                if (hash_equals($user->getMdpHash(), $hashed)) {
-                    $session->set('user_id', $user->getId());
-                    $session->set('user_email', $user->getEmail());
+                $session->set('user_id', $user->getId());
+                $session->set('user_email', $user->getEmail());
 
-                    $this->addFlash('success', 'Connecté avec succès.');
-                    return $this->redirectToRoute('app_home');
-                } else {
-                    $this->addFlash('danger', 'Email ou mot de passe incorrect.');
+                if ($request->isXmlHttpRequest()) {
+                    return $this->json([
+                        'status' => 'success',
+                        'message' => 'Connecté avec succès.',
+                        'redirect' => $this->generateUrl('app_home')
+                    ]);
                 }
+
+                $this->addFlash('success', 'Connecté avec succès.');
+                return $this->redirectToRoute('app_home');
             }
         }
-        
 
         return $this->render('security/login.html.twig', [
             'loginForm' => $form->createView(),
