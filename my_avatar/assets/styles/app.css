@@ -1,3 +1,32 @@
-body {
-    background-color: skyblue;
+/* Fond bleu global */
+.bg-blue {
+    background-color: #3585CD;
+}
+
+/* Carte du formulaire */
+.form-card {
+    background-color: #ffffff;
+    padding: 40px 30px;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+    width: 100%;
+    max-width: 450px;
+    text-align: center;
+}
+
+/* Bouton principal */
+.btn-primary {
+    background-color: #3585CD;
+    border-color: #3585CD;
+    transition: background-color 0.3s;
+}
+
+.btn-primary:hover {
+    background-color: #2a6bb0;
+    border-color: #2a6bb0;
+}
+
+/* Champs arrondis */
+.form-control {
+    border-radius: 10px;
 }
