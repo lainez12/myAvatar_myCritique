@@ -21,7 +21,7 @@ class UserController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $hashedPassword = hash('sha256', $user->getMdpHash());
-    $user->setMdpHash($hashedPassword);
+            $user->setMdpHash($hashedPassword);
             $em->persist($user);
             $em->flush();
 
@@ -33,5 +33,16 @@ class UserController extends AbstractController
         return $this->render('user/new.html.twig', [
             'form' => $form->createView(),
         ]);
+    }
+
+    #[Route('/user/delete/{id}', name: 'user_delete', methods: ['POST'])]
+    public function delete(User $user, EntityManagerInterface $entityManager): Response
+    {
+        $entityManager->remove($user);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Utilisateur supprimé avec succès.');
+
+        return $this->redirectToRoute('app_admin');
     }
 }
