@@ -4,39 +4,38 @@ namespace App\Entity;
 
 use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
-class User
+#[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
+class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 180)]
     private ?string $email = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $bio = null;
+    /**
+     * @var list<string> The user roles
+     */
+    #[ORM\Column]
+    private array $roles = [];
+
+    /**
+     * @var string The hashed password
+     */
+    #[ORM\Column]
+    private ?string $password = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $linkedin = null;
+    private ?string $nom_photo_de_profil = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $github = null;
-
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $discord = null;
-
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $rib = null;
-
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $num_ss = null;
-
-    #[ORM\Column(length: 255)]
-    private ?string $mdphash = null;
+    
 
     public function getId(): ?int
     {
@@ -55,86 +54,67 @@ class User
         return $this;
     }
 
-    public function getBio(): ?string
+    /**
+     * A visual identifier that represents this user.
+     *
+     * @see UserInterface
+     */
+    public function getUserIdentifier(): string
     {
-        return $this->bio;
+        return (string) $this->email;
     }
 
-    public function setBio(?string $bio): static
+    /**
+     * @see UserInterface
+     */
+    public function getRoles(): array
     {
-        $this->bio = $bio;
+        $roles = $this->roles;
+        // guarantee every user at least has ROLE_USER
+        $roles[] = 'ROLE_USER';
+
+        return array_unique($roles);
+    }
+
+    /**
+     * @param list<string> $roles
+     */
+    public function setRoles(array $roles): static
+    {
+        $this->roles = $roles;
 
         return $this;
     }
 
-    public function getLinkedin(): ?string
+    /**
+     * @see PasswordAuthenticatedUserInterface
+     */
+    public function getPassword(): ?string
     {
-        return $this->linkedin;
+        return $this->password;
     }
 
-    public function setLinkedin(?string $linkedin): static
+    public function setPassword(string $password): static
     {
-        $this->linkedin = $linkedin;
+        $this->password = $password;
 
         return $this;
     }
 
-    public function getGithub(): ?string
+    #[\Deprecated]
+    public function eraseCredentials(): void
     {
-        return $this->github;
+        // @deprecated, to be removed when upgrading to Symfony 8
     }
 
-    public function setGithub(?string $github): static
+    public function getNomPhotoDeProfil(): ?string
     {
-        $this->github = $github;
-
-        return $this;
+        return $this->nom_photo_de_profil;
     }
 
-    public function getDiscord(): ?string
+    public function setNomPhotoDeProfil(?string $nom_photo_de_profil): static
     {
-        return $this->discord;
-    }
-
-    public function setDiscord(?string $discord): static
-    {
-        $this->discord = $discord;
-
-        return $this;
-    }
-
-    public function getRib(): ?string
-    {
-        return $this->rib;
-    }
-
-    public function setRib(?string $rib): static
-    {
-        $this->rib = $rib;
-
-        return $this;
-    }
-
-    public function getNumSs(): ?string
-    {
-        return $this->num_ss;
-    }
-
-    public function setNumSs(?string $num_ss): static
-    {
-        $this->num_ss = $num_ss;
-
-        return $this;
-    }
-
-    public function getMdphash(): ?string
-    {
-        return $this->mdphash;
-    }
-
-    public function setMdphash(string $mdphash): static
-    {
-        $this->mdphash = $mdphash;
+        $this->nom_photo_de_profil = $nom_photo_de_profil;
 
         return $this;
     }

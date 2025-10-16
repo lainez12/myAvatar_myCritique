@@ -3,21 +3,12 @@
 {% block title %}Profil{% endblock %}
 
 {% block body %}
-<div class="d-flex justify-content-center align-items-center min-vh-100 bg-blue">
-    <div class="form-card text-start">
-        <h1 class="text-primary mb-4">Profil utilisateur</h1>
-
-        <p><strong>Email :</strong> {{ user.email }}</p>
-        <p><strong>Bio :</strong> {{ user.bio }}</p>
-        <p><strong>LinkedIn :</strong> {{ user.linkedin }}</p>
-        <p><strong>GitHub :</strong> {{ user.github }}</p>
-        <p><strong>Discord :</strong> {{ user.discord }}</p>
-        <p><strong>RIB :</strong> {{ user.rib }}</p>
-        <p><strong>Numéro de sécurité sociale :</strong> {{ user.numSs }}</p>
-
-        <div class="mt-3">
-            <a href="{{ path('app_logout') }}" class="btn btn-danger w-100">Se déconnecter</a>
-        </div>
+<<p><strong>Email :</strong> {{ user.email }}</p>
+    {% if user.nom_photo_de_profil %}
+        <p><strong>Photo de profil :</strong> {{ user.nom_photo_de_profil }}</p>
+    {% endif %}
+    <div class="mt-3">
+        <a href="{{ path('app_logout') }}" class="btn btn-danger w-100">Se déconnecter</a>
     </div>
-</div>
+
 {% endblock %}
