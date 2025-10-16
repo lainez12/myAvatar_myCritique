@@ -17,16 +17,14 @@ class UserType extends AbstractType
     {
         $builder
             ->add('email', EmailType::class)
-            ->add('bio', TextareaType::class, ['required' => false])
-            ->add('linkedin', TextType::class, ['required' => false])
-            ->add('github', TextType::class, ['required' => false])
-            ->add('discord', TextType::class, ['required' => false])
-            ->add('rib', TextType::class, ['required' => false])
-            ->add('num_ss', TextType::class, ['required' => false])
-             ->add('mdpHash', PasswordType::class, [
-        'label' => 'Mot de passe',
-        'mapped' => true,
-        ]);
+            ->add('password', PasswordType::class, [
+                'label' => 'Mot de passe',
+                'mapped' => true,
+            ])
+            ->add('nom_photo_de_profil', TextType::class, [
+                'required' => false,
+                'label' => 'Nom de la photo de profil',
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver)
@@ -36,3 +34,4 @@ class UserType extends AbstractType
         ]);
     }
 }
+
