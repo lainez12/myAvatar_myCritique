@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Annotation\Route;
 class UserController extends AbstractController
 {
     #[Route('/user/new', name: 'user_new')]
-    public function new(Request $request, EntityManagerInterface $em): Response
+    public function new(Request $request, EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher): Response
     {
         $user = new User();
         $form = $this->createForm(UserType::class, $user);
@@ -39,9 +39,22 @@ class UserController extends AbstractController
     }
 
     #[Route('/user/delete/{id}', name: 'user_delete', methods: ['POST'])]
-    public function delete(User $user, EntityManagerInterface $entityManager): Response
+    public function delete(User $userTarget, EntityManagerInterface $entityManager): Response
     {
-        $entityManager->remove($user);
+        $user = $this->getUser();
+        if (
+            !$user ||
+            (
+                !in_array('ADMIN', $user->getRoles(), true) &&
+                $user->getId() !== $userTarget->getId()
+            )
+        ) {
+            $this->addFlash('danger', 'Accès refusé. Vous ne pouvez pas supprimer cet utilisateur.');
+            return $this->redirectToRoute('app_admin');
+        }
+
+
+        $entityManager->remove($userTarget);
         $entityManager->flush();
 
         $this->addFlash('success', 'Utilisateur supprimé avec succès.');
