@@ -45,7 +45,7 @@ class UserController extends AbstractController
         if (
             !$user ||
             (
-                !in_array('ADMIN', $user->getRoles(), true) &&
+                !$this->isGranted('ROLE_ADMIN') &&
                 $user->getId() !== $userTarget->getId()
             )
         ) {

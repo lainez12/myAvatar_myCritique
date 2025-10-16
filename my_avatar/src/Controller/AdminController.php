@@ -15,7 +15,7 @@ final class AdminController extends AbstractController
         $users = $userRepository->findAll();
         $user = $this->getUser();
 
-        if (!$user || !in_array('ADMIN', $user->getRoles(), true)) {
+        if (!$this->isGranted('ROLE_ADMIN')) {
             $this->addFlash('danger', 'Accès refusé. Vous devez être administrateur pour accéder à cette page.');
             return $this->redirectToRoute('app_login');
         }
