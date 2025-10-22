@@ -7,9 +7,8 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
-use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 
 class UserType extends AbstractType
 {
@@ -21,9 +20,10 @@ class UserType extends AbstractType
                 'label' => 'Mot de passe',
                 'mapped' => true,
             ])
-            ->add('nom_photo_de_profil', TextType::class, [
+            ->add('nom_photo_de_profil', FileType::class, [
+                'label' => 'Photo de profil',
+                'mapped' => false, // On gère le fichier manuellement
                 'required' => false,
-                'label' => 'Nom de la photo de profil',
             ]);
     }
 
@@ -34,4 +34,3 @@ class UserType extends AbstractType
         ]);
     }
 }
-

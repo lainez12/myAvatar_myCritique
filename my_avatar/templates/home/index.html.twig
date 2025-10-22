@@ -3,12 +3,13 @@
 {% block title %}Profil{% endblock %}
 
 {% block body %}
-<<p><strong>Email :</strong> {{ user.email }}</p>
-    {% if user.nom_photo_de_profil %}
-        <p><strong>Photo de profil :</strong> {{ user.nom_photo_de_profil }}</p>
+    <p><strong>Email :</strong> {{ user.email }}</p>
+
+    {% if user.nomPhotoDeProfil %}
+        <p><strong>Photo de profil :</strong> {{ user.nomPhotoDeProfil }}</p>
     {% endif %}
+
     <div class="mt-3">
         <a href="{{ path('app_logout') }}" class="btn btn-danger w-100">Se déconnecter</a>
     </div>
-
 {% endblock %}

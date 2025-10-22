@@ -9,13 +9,21 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+
 class SecurityController extends AbstractController
 {
+    private UserPasswordHasherInterface $passwordHasher;
+
+    public function __construct(UserPasswordHasherInterface $passwordHasher)
+    {
+        $this->passwordHasher = $passwordHasher;
+    }
+
     #[Route('/login', name: 'app_login')]
     public function login(Request $request, UserRepository $userRepository): Response
     {
         $session = $request->getSession();
-
         if ($session->get('user_id')) {
             return $this->redirectToRoute('app_home');
         }
@@ -26,12 +34,11 @@ class SecurityController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
             $email = $data['email'];
-              $password = $form->get('password')->getData(); 
-
+            $password = $form->get('password')->getData();
 
             $user = $userRepository->findOneBy(['email' => $email]);
 
-            if (!$user || !hash_equals($user->getMdpHash(), hash('sha256', $password))) {
+            if (!$user || !$this->passwordHasher->isPasswordValid($user, $password)) {
                 if ($request->isXmlHttpRequest()) {
                     return $this->json([
                         'status' => 'error',
@@ -61,6 +68,8 @@ class SecurityController extends AbstractController
             'loginForm' => $form->createView(),
         ]);
     }
+
+
 
     #[Route('/logout', name: 'app_logout')]
     public function logout(Request $request): Response
