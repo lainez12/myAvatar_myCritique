@@ -24,34 +24,44 @@ class UserController extends AbstractController
         $form = $this->createForm(UserType::class, $user);
 
         $form->handleRequest($request);
+
         if ($form->isSubmitted() && $form->isValid()) {
-            // Hachage sécurisé du mot de passe
-            $hashedPassword = $passwordHasher->hashPassword($user, $user->getPassword());
-            $user->setPassword($hashedPassword);
-
-            // Gestion de l'image de profil
-            $imageFile = $form->get('nom_photo_de_profil')->getData();
-            if ($imageFile) {
-                $originalFilename = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
-                $newFilename = uniqid() . '.' . $imageFile->guessExtension();
-
-                try {
-                    $imageFile->move(
-                        $this->getParameter('uploads_directory'), // définir dans services.yaml
-                        $newFilename
-                    );
-                } catch (FileException $e) {
-                    $this->addFlash('danger', 'Erreur lors de l\'upload de la photo de profil.');
-                }
-
-                $user->setNomPhotoDeProfil($newFilename);
+            // Vérifier si l'email existe déjà
+            $existingUser = $em->getRepository(User::class)->findOneBy(['email' => $user->getEmail()]);
+            if ($existingUser) {
+                $this->addFlash('danger', 'Cet email est déjà utilisé.');
+                return $this->redirectToRoute('user_new'); // ← indispensable
             }
 
-            $em->persist($user);
-            $em->flush();
+        else {
+                // Hachage du mot de passe
+                $hashedPassword = $passwordHasher->hashPassword($user, $user->getPassword());
+                $user->setPassword($hashedPassword);
 
-            $this->addFlash('success', 'Utilisateur créé !');
-            return $this->redirectToRoute('user_new');
+                // Gestion de l'image de profil
+                $imageFile = $form->get('nom_photo_de_profil')->getData();
+                if ($imageFile) {
+                    $originalFilename = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
+                    $newFilename = uniqid() . '.' . $imageFile->guessExtension();
+
+                    try {
+                        $imageFile->move(
+                            $this->getParameter('uploads_directory'), // définir dans services.yaml
+                            $newFilename
+                        );
+                        $user->setNomPhotoDeProfil($newFilename);
+                    } catch (FileException $e) {
+                        $this->addFlash('danger', 'Erreur lors de l\'upload de la photo de profil.');
+                    }
+                }
+
+                // Persister et flush
+                $em->persist($user);
+                $em->flush();
+
+                $this->addFlash('success', 'Utilisateur créé !');
+                return $this->redirectToRoute('user_new');
+            }
         }
 
         return $this->render('user/new.html.twig', [
