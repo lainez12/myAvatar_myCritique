@@ -56,6 +56,13 @@
 {% endblock %}
 
 {% block body %}
+    {% if isAdmin %}
+        <div class="position-fixed top-0 start-0 p-3">
+            <a href="{{ path('app_admin') }}" class="btn btn-sm" style="background-color: white; color: red;" title="Accès Admin">
+                Accès Admin
+            </a>
+        </div>
+    {% endif %}
     <div class="d-flex justify-content-center align-items-center min-vh-100">
         <div class="profile-card">
             {% set defaultImage = 'img/utilisateur/uploads/68f0c160ef8a9.png' %}
