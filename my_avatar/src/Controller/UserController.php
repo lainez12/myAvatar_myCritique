@@ -89,6 +89,11 @@ class UserController extends AbstractController
         }
 
 
+        if ($userRoleService->hasRole($userTarget->getId(), 'ROLE_ADMIN')) {
+            $this->addFlash('danger', 'Vous ne pouvez pas supprimer un administrateur.');
+            return $this->redirectToRoute('app_admin');
+        }
+
         $entityManager->remove($userTarget);
         $entityManager->flush();
 
