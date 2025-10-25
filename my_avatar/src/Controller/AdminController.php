@@ -12,13 +12,12 @@ final class AdminController extends AbstractController
     #[Route('/admin', name: 'app_admin')]
     public function index(UserRepository $userRepository): Response
     {
-        $users = $userRepository->findAll();
-        $user = $this->getUser();
-
         if (!$this->isGranted('ROLE_ADMIN')) {
             $this->addFlash('danger', 'Accès refusé. Vous devez être administrateur pour accéder à cette page.');
             return $this->redirectToRoute('app_login');
         }
+
+        $users = $userRepository->findAll();
 
         return $this->render('admin/index.html.twig', [
             'users' => $users,

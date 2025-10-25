@@ -16,14 +16,19 @@
                 </div>
             </div>
         {% else %}
+            {% set defaultImage = 'img/utilisateur/uploads/68f0c160ef8a9.png' %}
             <div class="row g-4 justify-content-center">
                 {% for user in users %}
                     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
                         <div class="card shadow-sm h-100 text-center">
-                            <img src="https://st4.depositphotos.com/11634452/21365/v/450/depositphotos_213659488-stock-illustration-picture-profile-icon-human-people.jpg" alt="Avatar" class="card-img-top mx-auto d-block" style="width:96px; height:96px; object-fit:cover; margin-top:1rem; border-radius:50%;">
+                            {% if user.nomPhotoDeProfil %}
+                                <img src="{{ asset('img/utilisateur/uploads/' ~ user.nomPhotoDeProfil) }}" alt="Avatar de {{ user.login }}" class="card-img-top mx-auto d-block" style="width:96px; height:96px; object-fit:cover; margin-top:1rem; border-radius:50%;">
+                            {% else %}
+                                <img src="{{ asset(defaultImage) }}" alt="Avatar par défaut" class="card-img-top mx-auto d-block" style="width:96px; height:96px; object-fit:cover; margin-top:1rem; border-radius:50%;">
+                            {% endif %}
                             <div class="card-body">
-                                <h5 class="card-title mb-1">{{ user.email }}</h5>
-                                <p class="card-text text-muted mb-2">ID : {{ user.id }}</p>
+                                <h5 class="card-title mb-1">{{ user.login }}</h5>
+                                <p class="card-text text-muted mb-2">{{ user.email }}</p>
                                 <form method="post" action="{{ path('user_delete', {'id': user.id}) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
                                     <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
                                 </form>
