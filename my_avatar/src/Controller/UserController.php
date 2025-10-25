@@ -62,7 +62,7 @@ class UserController extends AbstractController
                 $em->flush();
 
                 $this->addFlash('success', 'Utilisateur créé !');
-                return $this->redirectToRoute('user_new');
+                return $this->redirectToRoute('app_home');
             }
         }
 
@@ -95,5 +95,40 @@ class UserController extends AbstractController
         $this->addFlash('success', 'Utilisateur supprimé avec succès.');
 
         return $this->redirectToRoute('app_admin');
+    }
+
+    #[Route('/toggle-hidden', name: 'toggle_hidden')]
+    public function toggleHidden(Request $request, EntityManagerInterface $entityManager, UserRepository $userRepository): Response
+    {
+        $session = $request->getSession();
+        $userId = $session->get('user_id');
+
+        if (!$userId) {
+            $this->addFlash('danger', 'Vous devez être connecté.');
+            return $this->redirectToRoute('app_login');
+        }
+
+        $user = $userRepository->find($userId);
+        if (!$user) {
+            $this->addFlash('danger', 'Utilisateur non trouvé.');
+            return $this->redirectToRoute('app_home');
+        }
+
+        $roles = $user->getRoles();
+
+        if (in_array('ROLE_HIDDEN', $roles)) {
+            // Retirer le rôle
+            $roles = array_diff($roles, ['ROLE_HIDDEN']);
+            $this->addFlash('success', 'Vous êtes maintenant en mode public.');
+        } else {
+            // Ajouter le rôle
+            $roles[] = 'ROLE_HIDDEN';
+            $this->addFlash('success', 'Vous êtes maintenant en mode privé.');
+        }
+
+        $user->setRoles($roles);
+        $entityManager->flush();
+
+        return $this->redirectToRoute('app_home');
     }
 }

@@ -82,7 +82,14 @@
                 {% endif %}
             </p>
 
-            <a href="{{ path('app_logout') }}" class="btn btn-danger btn-logout">Se déconnecter</a>
+            <div class="d-flex justify-content-center gap-2 mt-3">
+                {% if not isHidden %}
+                    <a href="{{ path('toggle_hidden') }}" class="btn btn-success btn-logout" style="width: auto;" title="Se montrer">Mode public</a>
+                {% else %}
+                    <a href="{{ path('toggle_hidden') }}" class="btn btn-warning btn-logout" style="width: auto;" title="Se cacher">Mode privé</a>
+                {% endif %}
+                <a href="{{ path('app_logout') }}" class="btn btn-danger btn-logout" style="width: auto;">Se déconnecter</a>
+            </div>
         </div>
     </div>
 {% endblock %}

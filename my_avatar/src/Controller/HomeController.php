@@ -26,12 +26,14 @@ class HomeController extends AbstractController
         }
 
         $isAdmin = $this->userRoleService->hasRole($userId, 'ROLE_ADMIN');
+        $isHidden = $this->userRoleService->hasRole($userId, 'ROLE_HIDDEN');
 
         $user = $userRepository->find($userId);
 
         return $this->render('home/index.html.twig', [
             'user' => $user,
-            'isAdmin' => $isAdmin
+            'isAdmin' => $isAdmin,
+            'isHidden' => $isHidden,
         ]);
     }
 }
