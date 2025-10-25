@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Form\UserType;
+use App\Repository\UserRepository;
+use App\Service\UserRoleService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -67,5 +69,31 @@ class UserController extends AbstractController
         return $this->render('user/new.html.twig', [
             'form' => $form->createView(),
         ]);
+    }
+
+    #[Route('/user/delete/{id}', name: 'user_delete', methods: ['POST'])]
+    public function delete(Request $request, User $userTarget, EntityManagerInterface $entityManager, UserRepository $userRepository, UserRoleService $userRoleService): Response
+    {
+        $session = $request->getSession();
+        $userID = $session->get('user_id');
+        $user = $userRepository->find($userID);
+        if (
+            !$user ||
+            (
+                !$userRoleService->hasRole($userID, "ROLE_ADMIN") &&
+                $user->getId() !== $userTarget->getId()
+            )
+        ) {
+            $this->addFlash('danger', 'Accès refusé. Vous ne pouvez pas supprimer cet utilisateur.');
+            return $this->redirectToRoute('app_admin');
+        }
+
+
+        $entityManager->remove($userTarget);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Utilisateur supprimé avec succès.');
+
+        return $this->redirectToRoute('app_admin');
     }
 }
