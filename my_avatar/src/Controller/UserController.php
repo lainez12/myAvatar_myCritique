@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Form\UserType;
+use App\Repository\UserRepository;
+use App\Service\UserRoleService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -70,13 +72,15 @@ class UserController extends AbstractController
     }
 
     #[Route('/user/delete/{id}', name: 'user_delete', methods: ['POST'])]
-    public function delete(User $userTarget, EntityManagerInterface $entityManager): Response
+    public function delete(Request $request, User $userTarget, EntityManagerInterface $entityManager, UserRepository $userRepository, UserRoleService $userRoleService): Response
     {
-        $user = $this->getUser();
+        $session = $request->getSession();
+        $userID = $session->get('user_id');
+        $user = $userRepository->find($userID);
         if (
             !$user ||
             (
-                !$this->isGranted('ROLE_ADMIN') &&
+                !$userRoleService->hasRole($userID, "ROLE_ADMIN") &&
                 $user->getId() !== $userTarget->getId()
             )
         ) {

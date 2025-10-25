@@ -60,12 +60,12 @@
         <div class="profile-card">
             {% set defaultImage = 'img/utilisateur/uploads/68f0c160ef8a9.png' %}
             {% if user.nomPhotoDeProfil %}
-                <img src="{{ asset('img/utilisateur/uploads/' ~ user.nomPhotoDeProfil) }}" alt="Photo de profil de {{ user.email }}">
+                <img src="{{ asset('img/utilisateur/uploads/' ~ user.nomPhotoDeProfil) }}" alt="Photo de profil de {{ user.login }}">
             {% else %}
                 <img src="{{ asset(defaultImage) }}" alt="Photo de profil par défaut">
             {% endif %}
 
-            <h2>{{ user.email }}</h2>
+            <h2>{{ user.login }}</h2>
 
             <p>
                 {% if user.nomPhotoDeProfil %}
