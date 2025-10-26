@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
@@ -29,6 +30,28 @@ class UserEditType extends AbstractType
                         'message' => 'L\'adresse email {{ value }} n\'est pas valide',
                     ]),
                 ]
+            ])
+            ->add('theme', ChoiceType::class, [
+                'label' => 'Thème',
+                'choices' => [
+                    'Vapor (Cyberpunk)' => 'vapor',
+                    'Lux (Moderne)' => 'lux',
+                    'Darkly (Sombre)' => 'darkly',
+                    'Cyborg (Tech)' => 'cyborg',
+                    'Superhero (Comic)' => 'superhero',
+                    'Solar (Orange)' => 'solar',
+                    'Slate (Gris)' => 'slate',
+                    'Quartz (Rose)' => 'quartz',
+                    'Morph (Bleu)' => 'morph',
+                    'Zephyr (Minimaliste)' => 'zephyr',
+                    'Flatly (Coloré)' => 'flatly',
+                    'Cosmo (Clean)' => 'cosmo',
+                    'Cerulean (Professionnel)' => 'cerulean',
+                    'Simplex (Simple)' => 'simplex',
+                    'Sketchy (Dessin)' => 'sketchy',
+                ],
+                'required' => true,
+                'attr' => ['class' => 'form-select']
             ])
             ->add('photo', FileType::class, [
                 'label' => 'Photo de profil (optionnel)',

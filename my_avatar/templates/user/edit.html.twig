@@ -3,124 +3,213 @@
 {% block title %}Modifier mon profil{% endblock %}
 
 {% block body %}
-    <style>img {
-            width: 130px;
-            height: 130px;
-            object-fit: cover;
-            border-radius: 50%;
-            border: 4px solid #3A8DFF;
-            margin-bottom: 20px;
-        }</style>
-    <div class="container mt-5">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <h1 class="mb-4">Modifier mon profil</h1>
-
-                {% for message in app.flashes('success') %}
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div class="min-vh-100 bg-dark py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-10">
+                    {# En-tête #}
+                    <div class="text-center mb-5">
+                        <h1 class="display-5 fw-bold text-primary mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" class="bi bi-person-gear me-2" viewBox="0 0 16 16">
+                                <path d="M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4m.256 7a4.5 4.5 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.025c.226-.341.496-.65.804-.918Q8.844 9.002 8 9c-5 0-6 3-6 4s1 1 1 1zm3.63-4.54c.18-.613 1.048-.613 1.229 0l.043.148a.64.64 0 0 0 .921.382l.136-.074c.561-.306 1.175.308.87.869l-.075.136a.64.64 0 0 0 .382.92l.149.045c.612.18.612 1.048 0 1.229l-.15.043a.64.64 0 0 0-.38.921l.074.136c.305.561-.309 1.175-.87.87l-.136-.075a.64.64 0 0 0-.92.382l-.045.149c-.18.612-1.048.612-1.229 0l-.043-.15a.64.64 0 0 0-.921-.38l-.136.074c-.561.305-1.175-.309-.87-.87l.075-.136a.64.64 0 0 0-.382-.92l-.148-.045c-.613-.18-.613-1.048 0-1.229l.148-.043a.64.64 0 0 0 .382-.921l-.074-.136c-.306-.561.308-1.175.869-.87l.136.075a.64.64 0 0 0 .92-.382zM14 12.5a1.5 1.5 0 1 0-3 0 1.5 1.5 0 0 0 3 0"/>
+                            </svg>
+                            Modifier mon profil
+                        </h1>
+                        <p class="text-muted">Gérez vos informations personnelles</p>
                     </div>
-                {% endfor %}
 
-                {% for message in app.flashes('danger') %}
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                {% endfor %}
+                    <div class="row g-4">
+                        {# Colonne gauche - Photo de profil #}
+                        <div class="col-md-4">
+                            <div class="card border-primary h-100">
+                                <div class="card-body text-center p-4">
+                                    <h5 class="card-title text-primary mb-4">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-camera-fill me-2" viewBox="0 0 16 16">
+                                            <path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/>
+                                            <path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1m9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"/>
+                                        </svg>
+                                        Photo actuelle
+                                    </h5>
 
-                <div class="row">
-                    <div class="col-md-4 mb-4">
-                        <div class="card">
-                            <div class="card-body text-center">
-                                <h5 class="card-title">Photo actuelle</h5>
-                                {% if user.nomPhotoDeProfil %}
-                                    {% set defaultImage = 'img/utilisateur/uploads/68f0c160ef8a9.png' %}
                                     {% if user.nomPhotoDeProfil %}
-                                        <img src="{{ asset('img/utilisateur/uploads/' ~ user.nomPhotoDeProfil) }}" alt="Photo de profil de {{ user.login }}">
-                                    {% else %}
-                                        <img src="{{ asset(defaultImage) }}" alt="Photo de profil par défaut">
-                                    {% endif %}
+                                        <div class="position-relative d-inline-block mb-3">
+                                            <img src="{{ asset('img/utilisateur/uploads/' ~ user.nomPhotoDeProfil) }}"
+                                                 alt="Photo de profil de {{ user.login }}"
+                                                 class="rounded-circle border border-primary border-3"
+                                                 style="width: 150px; height: 150px; object-fit: cover;">
+                                        </div>
 
-                                    <form method="post"
-                                          action="{{ path('delete') }}"
-                                          onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer votre photo de profil ?');"
-                                          data-turbo="false">
-                                        <input type="hidden" name="_token" value="{{ csrf_token('delete-photo') }}">
-                                        <button type="submit" class="btn btn-sm btn-danger">
-                                            Supprimer la photo
-                                        </button>
-                                    </form>
-                                {% else %}
-                                    <p class="text-muted mb-3">Aucune photo</p>
-                                    <div class="bg-secondary rounded-circle mx-auto mb-3"
-                                         style="width: 150px; height: 150px; display: flex; align-items: center; justify-content: center;">
-                                        <i class="bi bi-person" style="font-size: 4rem; color: white;"></i>
-                                    </div>
-                                {% endif %}
+                                        <form method="post"
+                                              action="{{ path('photo_delete') }}"
+                                              onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer votre photo de profil ?');"
+                                              data-turbo="false">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete-photo') }}">
+                                            <button type="submit" class="btn btn-danger btn-sm mt-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3 me-1" viewBox="0 0 16 16">
+                                                    <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/>
+                                                </svg>
+                                                Supprimer la photo
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <div class="bg-secondary bg-gradient rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
+                                             style="width: 150px; height: 150px;">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="currentColor" class="bi bi-person text-white" viewBox="0 0 16 16">
+                                                <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
+                                            </svg>
+                                        </div>
+                                        <p class="text-muted">Aucune photo</p>
+                                    {% endif %}
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="col-md-8">
-                        <div class="card">
-                            <div class="card-body">
-                                {{ form_start(form, {'attr': {'data-turbo': 'false'}}) }}
+                        {# Colonne droite - Formulaire #}
+                        <div class="col-md-8">
+                            <div class="card border-primary">
+                                <div class="card-body p-4">
+                                    {{ form_start(form, {'attr': {'data-turbo': 'false'}}) }}
 
-                                <h5 class="mb-3">Informations du compte</h5>
+                                    {# Informations du compte #}
+                                    <div class="mb-4">
+                                        <h5 class="text-primary mb-3 pb-2 border-bottom border-primary">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-person-badge me-2" viewBox="0 0 16 16">
+                                                <path d="M6.5 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1zM11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
+                                                <path d="M4.5 0A2.5 2.5 0 0 0 2 2.5V14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2.5A2.5 2.5 0 0 0 11.5 0zM3 2.5A1.5 1.5 0 0 1 4.5 1h7A1.5 1.5 0 0 1 13 2.5v10.795a4.2 4.2 0 0 0-.776-.492C11.392 12.387 10.063 12 8 12s-3.392.387-4.224.803a4.2 4.2 0 0 0-.776.492z"/>
+                                            </svg>
+                                            Informations du compte
+                                        </h5>
 
-                                <div class="mb-3">
-                                    {{ form_label(form.email) }}
-                                    {{ form_widget(form.email) }}
-                                    {{ form_errors(form.email) }}
+                                        <div class="mb-3">
+                                            {{ form_label(form.email, null, {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                                            <div class="input-group">
+                                            <span class="input-group-text bg-primary text-white border-primary">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-envelope" viewBox="0 0 16 16">
+                                                    <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/>
+                                                </svg>
+                                            </span>
+                                                {{ form_widget(form.email, {'attr': {'class': 'form-control'}}) }}
+                                            </div>
+                                            {{ form_errors(form.email) }}
+                                        </div>
+                                        {# Dans templates/user/edit.html.twig, ajoutez cette section après l'email #}
+
+                                        {# Choix du thème #}
+                                        <div class="mb-4">
+                                            <h5 class="text-primary mb-3 pb-2 border-bottom border-primary">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-palette me-2" viewBox="0 0 16 16">
+                                                    <path d="M8 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3m4 3a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M5.5 7a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m.5 6a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/>
+                                                    <path d="M16 8c0 3.15-1.866 2.585-3.567 2.07C11.42 9.763 10.465 9.473 10 10c-.603.683-.475 1.819-.351 2.92C9.826 14.495 9.996 16 8 16a8 8 0 1 1 8-8m-8 7c.611 0 .654-.171.655-.176.078-.146.124-.464.07-1.119-.014-.168-.037-.37-.061-.591-.052-.464-.112-1.005-.118-1.462-.01-.707.083-1.61.704-2.314.369-.417.845-.578 1.272-.618.404-.038.812.026 1.16.104.343.077.702.186 1.025.284l.028.008c.346.105.658.199.953.266.653.148.904.083.991.024C14.717 9.38 15 9.161 15 8a7 7 0 1 0-7 7"/>
+                                                </svg>
+                                                Apparence
+                                            </h5>
+
+                                            <div class="mb-3">
+                                                {{ form_label(form.theme, null, {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                                                {{ form_widget(form.theme, {'attr': {'class': 'form-select form-select-lg'}}) }}
+                                                {{ form_errors(form.theme) }}
+                                                <small class="form-text text-muted">Choisissez votre thème préféré. Le changement sera appliqué immédiatement après sauvegarde.</small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {# Photo de profil #}
+                                    <div class="mb-4">
+                                        <h5 class="text-primary mb-3 pb-2 border-bottom border-primary">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-image me-2" viewBox="0 0 16 16">
+                                                <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
+                                                <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z"/>
+                                            </svg>
+                                            Photo de profil
+                                        </h5>
+
+                                        <div class="mb-3">
+                                            {{ form_label(form.photo, null, {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                                            {{ form_widget(form.photo, {'attr': {'class': 'form-control'}}) }}
+                                            {{ form_errors(form.photo) }}
+                                            <small class="form-text text-muted">
+                                                Formats acceptés : PNG, JPEG, GIF, WebP - Taille max : 5 Mo
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    {# Modification du mot de passe #}
+                                    <div class="mb-4">
+                                        <h5 class="text-primary mb-3 pb-2 border-bottom border-primary">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-shield-lock me-2" viewBox="0 0 16 16">
+                                                <path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/>
+                                                <path d="M9.5 6.5a1.5 1.5 0 0 1-1 1.415l.385 1.99a.5.5 0 0 1-.491.595h-.788a.5.5 0 0 1-.49-.595l.384-1.99a1.5 1.5 0 1 1 2-1.415"/>
+                                            </svg>
+                                            Sécurité
+                                        </h5>
+
+                                        <div class="mb-3">
+                                            {{ form_label(form.currentPassword, null, {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                                            <div class="input-group">
+                                            <span class="input-group-text bg-primary text-white border-primary">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-key" viewBox="0 0 16 16">
+                                                    <path d="M0 8a4 4 0 0 1 7.465-2H14a.5.5 0 0 1 .354.146l1.5 1.5a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0L13 9.207l-.646.647a.5.5 0 0 1-.708 0L11 9.207l-.646.647a.5.5 0 0 1-.708 0L9 9.207l-.646.647A.5.5 0 0 1 8 10h-.535A4 4 0 0 1 0 8m4-3a3 3 0 1 0 2.712 4.285A.5.5 0 0 1 7.163 9h.63l.853-.854a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.793-.793-1-1h-6.63a.5.5 0 0 1-.451-.285A3 3 0 0 0 4 5"/>
+                                                    <path d="M4 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/>
+                                                </svg>
+                                            </span>
+                                                {{ form_widget(form.currentPassword, {'attr': {'class': 'form-control', 'placeholder': 'Mot de passe actuel'}}) }}
+                                            </div>
+                                            {{ form_errors(form.currentPassword) }}
+                                            <small class="form-text text-muted">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-info-circle me-1" viewBox="0 0 16 16">
+                                                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                                                    <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533z"/>
+                                                    <circle cx="8" cy="4.5" r="1"/>
+                                                </svg>
+                                                Requis pour valider toute modification
+                                            </small>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            {{ form_label(form.newPassword.first, null, {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                                            <div class="input-group">
+                                            <span class="input-group-text bg-primary text-white border-primary">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-lock" viewBox="0 0 16 16">
+                                                    <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2m3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2M5 8h6a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1"/>
+                                                </svg>
+                                            </span>
+                                                {{ form_widget(form.newPassword.first, {'attr': {'class': 'form-control', 'placeholder': 'Nouveau mot de passe'}}) }}
+                                            </div>
+                                            {{ form_errors(form.newPassword.first) }}
+                                        </div>
+
+                                        <div class="mb-3">
+                                            {{ form_label(form.newPassword.second, null, {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                                            <div class="input-group">
+                                            <span class="input-group-text bg-primary text-white border-primary">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-lock-fill" viewBox="0 0 16 16">
+                                                    <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2m3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2"/>
+                                                </svg>
+                                            </span>
+                                                {{ form_widget(form.newPassword.second, {'attr': {'class': 'form-control', 'placeholder': 'Confirmer le mot de passe'}}) }}
+                                            </div>
+                                            {{ form_errors(form.newPassword.second) }}
+                                        </div>
+                                    </div>
+
+                                    {# Boutons d'action #}
+                                    <div class="d-grid gap-2 mt-4">
+                                        <button type="submit" class="btn btn-primary btn-lg py-3 fw-bold">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-check-circle-fill me-2" viewBox="0 0 16 16">
+                                                <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                                            </svg>
+                                            Enregistrer les modifications
+                                        </button>
+                                        <a href="{{ path('home') }}" class="btn btn-outline-secondary btn-lg">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-x-circle me-2" viewBox="0 0 16 16">
+                                                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                                                <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708"/>
+                                            </svg>
+                                            Annuler
+                                        </a>
+                                    </div>
+                                    {{ form_end(form) }}
                                 </div>
-
-                                <hr class="my-4">
-
-                                <h5 class="mb-3">Photo de profil</h5>
-
-                                <div class="mb-3">
-                                    {{ form_label(form.photo) }}
-                                    {{ form_widget(form.photo) }}
-                                    {{ form_errors(form.photo) }}
-                                    <small class="form-text text-muted">
-                                        Formats acceptés : JPEG, PNG, GIF, WebP. Taille max : 2 Mo.
-                                    </small>
-                                </div>
-
-                                <hr class="my-4">
-
-                                <h5 class="mb-3">Modifier le mot de passe</h5>
-
-                                <div class="mb-3">
-                                    {{ form_label(form.currentPassword) }}
-                                    {{ form_widget(form.currentPassword) }}
-                                    {{ form_errors(form.currentPassword) }}
-                                    <small class="form-text text-muted">
-                                        Requis pour valider toute modification
-                                    </small>
-                                </div>
-
-                                <div class="mb-3">
-                                    {{ form_label(form.newPassword.first) }}
-                                    {{ form_widget(form.newPassword.first) }}
-                                    {{ form_errors(form.newPassword.first) }}
-                                </div>
-
-                                <div class="mb-3">
-                                    {{ form_label(form.newPassword.second) }}
-                                    {{ form_widget(form.newPassword.second) }}
-                                    {{ form_errors(form.newPassword.second) }}
-                                </div>
-
-                                <div class="d-grid gap-2 mt-4">
-                                    <button type="submit" class="btn btn-primary">
-                                        Enregistrer les modifications
-                                    </button>
-                                    <a href="{{ path('home') }}" class="btn btn-secondary">Annuler</a>
-                                </div>
-                                {{ form_end(form) }}
                             </div>
                         </div>
                     </div>

@@ -85,6 +85,7 @@ class UserController extends AbstractController
     public function logout(): void
     {
         // Symfony gère automatiquement la déconnexion PAS BESOIN D'Y TOUCHER
+        throw new \LogicException('This should not be reached.');
     }
 
 
