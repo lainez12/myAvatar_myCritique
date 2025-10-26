@@ -5,7 +5,7 @@ namespace App\Service;
 use App\Entity\User;
 use App\Repository\UserRepository;
 
-class UserRoleService
+class UserRoleServiceOLD
 {
     private UserRepository $userRepository;
 
