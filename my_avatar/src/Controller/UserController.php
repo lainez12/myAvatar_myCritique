@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Form\UserEditType;
 use App\Form\UserType;
 use App\Service\FlashMessageHelperInterface;
 use App\Service\UtilisateurManagerInterface;
@@ -10,6 +11,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -22,13 +24,12 @@ class UserController extends AbstractController
     public function new(
         Request                     $request,
         UtilisateurManagerInterface $utilisateurManager,
-        EntityManagerInterface      $em,
+        EntityManagerInterface      $entityManager,
         FlashMessageHelperInterface $flashMessageHelper
-
     ): Response
     {
         if ($this->isGranted('ROLE_USER')) {
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('home');
         }
         $user = new User();
         $form = $this->createForm(UserType::class, $user, [
@@ -46,11 +47,11 @@ class UserController extends AbstractController
             $user->setRoles(['ROLE_USER']);
 
             // Persister et flush
-            $em->persist($user);
-            $em->flush();
+            $entityManager->persist($user);
+            $entityManager->flush();
 
             $this->addFlash('success', 'Utilisateur créé !');
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('home');
         } else {
             $flashMessageHelper->addFormErrorsAsFlash($form);
 
@@ -67,7 +68,7 @@ class UserController extends AbstractController
     public function connexion(AuthenticationUtils $authenticationUtils): Response
     {
         if ($this->isGranted('ROLE_USER')) {
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('home');
         }
 
         $error = $authenticationUtils->getLastAuthenticationError();
@@ -80,7 +81,7 @@ class UserController extends AbstractController
     }
 
 
-    #[Route('/deconnexion', name: 'app_logout', methods: ['GET'])]
+    #[Route('/deconnexion', name: 'logout', methods: ['GET'])]
     public function logout(): void
     {
         // Symfony gère automatiquement la déconnexion PAS BESOIN D'Y TOUCHER
@@ -102,7 +103,7 @@ class UserController extends AbstractController
         $submittedToken = $request->request->get('_token');
         if (!$this->isCsrfTokenValid('delete' . $userTarget->getId(), $submittedToken)) {
             $this->addFlash('danger', 'Token de sécurité invalide.');
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('home');
         }
 
         $isAdmin = $this->isGranted('ROLE_ADMIN');
@@ -110,14 +111,14 @@ class UserController extends AbstractController
 
         if (!$isAdmin && !$isOwner) {
             $this->addFlash('danger', 'Accès refusé. Vous ne pouvez pas supprimer cet utilisateur.');
-            return $this->redirectToRoute('app_admin');
+            return $this->redirectToRoute('admin');
         }
 
         $targetIsAdmin = in_array('ROLE_ADMIN', $userTarget->getRoles());
 
         if ($targetIsAdmin && !$isOwner) {
             $this->addFlash('danger', 'Vous ne pouvez pas supprimer un autre administrateur.');
-            return $this->redirectToRoute('app_admin');
+            return $this->redirectToRoute('admin');
         }
         $photoPath = $userTarget->getNomPhotoDeProfil();
         if ($photoPath) {
@@ -143,7 +144,7 @@ class UserController extends AbstractController
             return $this->redirectToRoute('connexion');
         }
 
-        return $this->redirectToRoute('app_admin');
+        return $this->redirectToRoute('admin');
     }
 
 
@@ -177,6 +178,109 @@ class UserController extends AbstractController
         );
         $tokenStorage->setToken($token);
 
-        return $this->redirectToRoute('app_home');
+        return $this->redirectToRoute('home');
+    }
+    #[Route('/user/edit', name: 'user_edit', methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function edit(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        UserPasswordHasherInterface $passwordHasher,
+        FlashMessageHelperInterface $flashMessageHelper,
+        UtilisateurManagerInterface $utilisateurManager
+    ): Response
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+        $oldEmail = $user->getEmail();
+
+        $form = $this->createForm(UserEditType::class, $user);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $currentPassword = $form->get('currentPassword')->getData();
+            if (!$passwordHasher->isPasswordValid($user, $currentPassword)) {
+                $this->addFlash('danger', 'Le mot de passe actuel est incorrect.');
+                return $this->redirectToRoute('user_edit');
+            }
+
+            $newPassword = $form->get('newPassword')->getData();
+            if ($newPassword) {
+                $hashedPassword = $passwordHasher->hashPassword($user, $newPassword);
+                $user->setPassword($hashedPassword);
+            }
+
+            $photoFile = $form->get('photo')->getData();
+            if ($photoFile) {
+                if ($user->getNomPhotoDeProfil()) {
+                    $oldPhotoPath = $this->getParameter('uploads_directory') . '/' . $user->getNomPhotoDeProfil();
+                    if (file_exists($oldPhotoPath)) {
+                        unlink($oldPhotoPath);
+                    }
+                }
+                $utilisateurManager->sauvegarderPhotoProfil($user, $photoFile);
+            }
+
+            if ($oldEmail !== $user->getEmail() && $user->getNomPhotoDeProfil()) {
+                $oldPhotoPath = $this->getParameter('uploads_directory') . '/' . $user->getNomPhotoDeProfil();
+
+                $newHash = hash('sha256', strtolower(trim($user->getEmail())));
+                $extension = pathinfo($user->getNomPhotoDeProfil(), PATHINFO_EXTENSION);
+                $newPhotoName = $newHash . '.' . $extension;
+                $newPhotoPath = $this->getParameter('uploads_directory') . '/' . $newPhotoName;
+
+                if (file_exists($oldPhotoPath)) {
+                    rename($oldPhotoPath, $newPhotoPath);
+                }
+
+                $user->setNomPhotoDeProfil($newPhotoName);
+            }
+
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Votre profil a été modifié avec succès.');
+            return $this->redirectToRoute('home');
+        }
+
+        if ($form->isSubmitted()) {
+            $flashMessageHelper->addFormErrorsAsFlash($form);
+        }
+
+        return $this->render('user/edit.html.twig', [
+            'form' => $form->createView(),
+            'user' => $user
+        ]);
+    }
+
+    #[Route('/user/photo/delete', name: 'photo_delete', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function deletePhoto(
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): Response
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+
+        $submittedToken = $request->request->get('_token');
+        if (!$this->isCsrfTokenValid('delete-photo', $submittedToken)) {
+            $this->addFlash('danger', 'Token de sécurité invalide.');
+            return $this->redirectToRoute('user_edit');
+        }
+
+        if ($user->getNomPhotoDeProfil()) {
+            $photoPath = $this->getParameter('uploads_directory') . '/' . $user->getNomPhotoDeProfil();
+
+            if (file_exists($photoPath)) {
+                unlink($photoPath);
+            }
+
+            $user->setNomPhotoDeProfil(null);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Votre photo de profil a été supprimée.');
+        }
+
+        return $this->redirectToRoute('user_edit');
     }
 }
