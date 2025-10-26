@@ -22,10 +22,14 @@ class MaintenanceListener
         $request = $event->getRequest();
 
         if ($this->maintenanceMode
-            && $request->get('_route') !== 'app_maintenance'
+            && $request->get('_route') !== 'maintenance'
             && !$request->isXmlHttpRequest()
         ) {
-            $event->setResponse(new RedirectResponse($this->router->generate('app_maintenance')));
+            $event->setResponse(new RedirectResponse($this->router->generate('maintenance')));
+        }else if (!$this->maintenanceMode
+            && $request->get('_route') === 'maintenance'){
+            $event->setResponse(new RedirectResponse($this->router->generate('home')));
+
         }
     }
 }

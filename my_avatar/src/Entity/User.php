@@ -39,7 +39,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $nom_photo_de_profil = null;
 
-    
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $theme = 'vapor'; // Thème par défaut
+
+    public function getTheme(): ?string
+    {
+        return $this->theme;
+    }
+
+    public function setTheme(?string $theme): static
+    {
+        $this->theme = $theme;
+        return $this;
+    }
 
     public function getId(): ?int
     {
