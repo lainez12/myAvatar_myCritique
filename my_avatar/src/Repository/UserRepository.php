@@ -33,6 +33,16 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->flush();
     }
 
+
+    public function findByPhotoHash(string $hash): ?User
+    {
+        return $this->createQueryBuilder('u')
+            ->where('u.nom_photo_de_profil LIKE :hash')
+            ->setParameter('hash', $hash . '%')
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
     //    /**
     //     * @return User[] Returns an array of User objects
     //     */
