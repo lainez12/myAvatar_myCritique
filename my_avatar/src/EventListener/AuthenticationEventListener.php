@@ -26,7 +26,7 @@ class AuthenticationEventListener
         if ($request->isXmlHttpRequest()) {
             $response = new JsonResponse([
                 'status' => 'error',
-                'message' => 'Email ou mot de passe incorrect.'
+                'message' => 'Nom utilisateur ou mot de passe incorrect.'
             ], 401);
 
             $event->setResponse($response);
@@ -35,7 +35,7 @@ class AuthenticationEventListener
 
         $session = $this->requestStack->getSession();
         if ($session) {
-            $session->getFlashBag()->add('danger', 'Email ou mot de passe incorrect !');
+            $session->getFlashBag()->add('danger', 'nom utilisateur ou mot de passe incorrect !');
         }
     }
 

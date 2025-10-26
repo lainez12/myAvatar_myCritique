@@ -40,11 +40,11 @@ class SecurityControllerOLD extends AbstractController
                 if ($request->isXmlHttpRequest()) {
                     return $this->json([
                         'status' => 'error',
-                        'message' => 'Email ou mot de passe incorrect.'
+                        'message' => 'nom utilisateur ou mot de passe incorrect.'
                     ]);
                 }
 
-                $this->addFlash('danger', 'Email ou mot de passe incorrect.');
+                $this->addFlash('danger', 'nom utilisateur ou mot de passe incorrect.');
             } else {
                 $session->set('user_id', $user->getId());
                 $session->set('user_email', $user->getEmail());
