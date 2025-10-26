@@ -19,11 +19,11 @@ security:
             form_login:
                 login_path: connexion
                 check_path: connexion
-                default_target_path: app_home
+                default_target_path: home
                 enable_csrf: true
 
             logout:
-                path: app_logout
+                path: logout
                 target: connexion
 
 
