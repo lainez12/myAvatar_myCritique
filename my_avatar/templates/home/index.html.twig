@@ -41,8 +41,7 @@
         }
 
         .profile-card .btn-logout {
-            width: 100%;
-            padding: 10px;
+            padding: 10px 20px;
             border-radius: 50px;
             font-weight: bold;
             transition: all 0.3s;
@@ -63,6 +62,7 @@
             </a>
         </div>
     {% endif %}
+
     <div class="d-flex justify-content-center align-items-center min-vh-100">
         <div class="profile-card">
             {% set defaultImage = 'img/utilisateur/uploads/68f0c160ef8a9.png' %}
@@ -82,13 +82,31 @@
                 {% endif %}
             </p>
 
-            <div class="d-flex justify-content-center gap-2 mt-3">
+            <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
                 {% if not isHidden %}
-                    <a href="{{ path('toggle_hidden') }}" class="btn btn-success btn-logout" style="width: auto;" title="Se montrer">Mode public</a>
+                    <a href="{{ path('toggle_hidden') }}" class="btn btn-success btn-logout" title="Passer en mode privé">
+                        Mode public
+                    </a>
                 {% else %}
-                    <a href="{{ path('toggle_hidden') }}" class="btn btn-warning btn-logout" style="width: auto;" title="Se cacher">Mode privé</a>
+                    <a href="{{ path('toggle_hidden') }}" class="btn btn-warning btn-logout" title="Passer en mode public">
+                        Mode privé
+                    </a>
                 {% endif %}
-                <a href="{{ path('app_logout') }}" class="btn btn-danger btn-logout" style="width: auto;">Se déconnecter</a>
+
+                <a href="{{ path('app_logout') }}" class="btn btn-danger btn-logout">
+                    Se déconnecter
+                </a>
+
+                <form method="post" action="{{ path('user_delete', {'id': user.id}) }}" style="display: inline;">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ user.id) }}">
+                    <button
+                            type="submit"
+                            class="btn btn-danger btn-logout"
+                            onclick="return confirm('️Êtes-vous sûr de vouloir supprimer votre compte ?\n\nCette action est irréversible !');"
+                    >
+                        Supprimer mon compte
+                    </button>
+                </form>
             </div>
         </div>
     </div>
