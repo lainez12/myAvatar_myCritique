@@ -3,6 +3,8 @@
 {% block title %}Connexion{% endblock %}
 
 {% block body %}
+                            <div id="login-error"></div>
+
     <div class="min-vh-100 d-flex align-items-center bg-dark">
         <div class="container py-5">
             <div class="row justify-content-center">
@@ -20,7 +22,6 @@
                             </div>
 
                             {# Message d'erreur dynamique #}
-                            <div id="login-error"></div>
 
                             <form method="post" action="{{ path('connexion') }}" id="loginForm">
                                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
@@ -105,9 +106,20 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const form = document.getElementById('loginForm');
-            const errorContainer = document.getElementById('login-error');
+            const messageContainer = document.getElementById('login-error');
             const submitBtn = form.querySelector('button[type="submit"]');
             const submitBtnText = submitBtn.innerHTML;
+
+            // Fonction pour afficher un message flash
+            function showFlashMessage(container, message, type = 'info') {
+                container.innerHTML = `
+                    <div class="flash-message alert alert-${type} alert-dismissible fade show" role="alert">
+                        ${message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                `;
+                container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
 
             form.addEventListener('submit', function(e) {
                 e.preventDefault();
@@ -119,8 +131,8 @@
                     Connexion en cours...
                 `;
 
-                // Effacer les erreurs précédentes
-                errorContainer.innerHTML = '';
+                // Effacer les messages précédents
+                messageContainer.innerHTML = '';
 
                 const formData = new FormData(form);
 
@@ -129,51 +141,26 @@
                     body: formData,
                     headers: { 'X-Requested-With': 'XMLHttpRequest' }
                 })
-                    .then(res => {
-                        if (!res.ok) {
-                            return res.json().then(data => {
-                                throw data;
-                            });
-                        }
-                        return res.json();
-                    })
-                    .then(data => {
-                        if (data.status === 'success') {
-                            // Afficher un message de succès
-                            errorContainer.innerHTML = `
-                            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-circle-fill me-2" viewBox="0 0 16 16">
-                                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
-                                </svg>
-                                <strong>Connexion réussie !</strong> Redirection en cours...
-                            </div>
-                        `;
-                            setTimeout(() => {
-                                window.location.href = data.redirect;
-                            }, 500);
-                        }
-                    })
-                    .catch(err => {
-                        console.error(err);
-
-                        // Réactiver le bouton
+                .then(res => res.json().then(data => ({ ok: res.ok, data })))
+                .then(({ ok, data }) => {
+                    if (ok && data.status === 'success') {
+                        showFlashMessage(messageContainer, 'Connexion réussie ! Redirection en cours...', 'success');
+                        setTimeout(() => {
+                            window.location.href = data.redirect;
+                        }, 500);
+                    } else {
+                        const errorMessage = data.message || 'Erreur de connexion. Veuillez vérifier vos identifiants.';
+                        showFlashMessage(messageContainer, errorMessage, 'danger');
                         submitBtn.disabled = false;
                         submitBtn.innerHTML = submitBtnText;
-
-                        // Afficher l'erreur
-                        const errorMessage = err.message || 'Erreur de connexion. Veuillez vérifier vos identifiants.';
-                        errorContainer.innerHTML = `
-                        <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-exclamation-triangle-fill me-2" viewBox="0 0 16 16">
-                                <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
-                            </svg>
-                            <strong>Erreur !</strong> ${errorMessage}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    `;
-
-                        errorContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    });
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    showFlashMessage(messageContainer, 'Une erreur est survenue. Veuillez réessayer.', 'danger');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = submitBtnText;
+                });
             });
         });
     </script>
