@@ -10,7 +10,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class AdminController extends AbstractController
 {
-    #[Route('/admin', name: 'app_admin')]
+    #[Route('/admin', name: 'admin')]
     #[IsGranted('ROLE_ADMIN', message: 'Accès refusé. Vous n\'avez pas les permissions nécessaires.')]
     public function index(UserRepository $userRepository): Response
     {

@@ -10,7 +10,7 @@ use Symfony\Component\Routing\Annotation\Route;
 
 class AvatarController extends AbstractController
 {
-    #[Route('/avatar/{hash}', name: 'avatar_show', methods: ['GET'])]
+    #[Route('/avatar/{hash}', name: 'show', methods: ['GET'])]
     public function show(string $hash, UserRepository $userRepository): Response
     {
         $defaultImagePath = $this->getParameter('kernel.project_dir') . '/assets/img/utilisateur/uploads/68f0c160ef8a9.png';

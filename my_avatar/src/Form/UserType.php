@@ -13,6 +13,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\Email;
+use Symfony\Component\Validator\Constraints\Regex;
 
 class UserType extends AbstractType
 {
@@ -22,21 +24,57 @@ class UserType extends AbstractType
             ->add('login', TextType::class, [
                 'label' => 'Nom d\'utilisateur',
                 'attr' => [
-                    'minlength' => 4,
-                    'maxlength' => 20
-                ]
+                    'minlength' => 2,
+                    'maxlength' => 20,
+                    'autocomplete' => 'username',
+                ],
+                'constraints' => [
+                    new NotBlank([
+                        'message' => 'Veuillez entrer un nom d\'utilisateur',
+                    ]),
+                    new Length([
+                        'min' => 4,
+                        'max' => 20,
+                        'minMessage' => 'Le nom d\'utilisateur doit contenir au moins {{ limit }} caractères',
+                        'maxMessage' => 'Le nom d\'utilisateur ne peut pas dépasser {{ limit }} caractères',
+                    ]),
+
+                ],
             ])
-            ->add('email', EmailType::class)
+            ->add('email', EmailType::class, [
+                'label' => 'Adresse email',
+                'attr' => ['class' => 'form-control'],
+
+                'constraints' => [
+                    new NotBlank([
+                        'message' => 'Veuillez entrer une adresse email',
+                    ]),
+                    new Email([
+                        'message' => 'L\'adresse email {{ value }} n\'est pas valide',
+                    ]),
+                ],
+            ])
             ->add('password', PasswordType::class, [
                 'label' => 'Mot de passe',
                 'mapped' => true,
+
+                'constraints' => [
+                    new NotBlank([
+                        'message' => 'Veuillez entrer un mot de passe',
+                    ]),
+                    new Length([
+                        'min' => 4,
+                        'minMessage' => 'Le mot de passe doit contenir au moins {{ limit }} caractères',
+                        'max' => 4096,
+                    ])
+                ],
             ])
             ->add('nom_photo_de_profil', FileType::class, [
-                'label' => 'Photo de profil',
+                'label' => 'Photo de profil (optionnelle)',
                 'mapped' => false,
                 'required' => false,
                 'attr' => [
-                    'accept' => 'image/png, image/jpeg, image/jpg, image/gif, image/webp'
+                    'accept' => 'image/png, image/jpeg, image/jpg, image/gif, image/webp',
                 ],
                 'constraints' => [
                     new File([

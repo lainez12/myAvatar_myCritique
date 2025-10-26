@@ -8,7 +8,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class MaintenanceController extends AbstractController
 {
-    #[Route('/maintenance', name: 'app_maintenance')]
+    #[Route('/maintenance', name: 'maintenance')]
     public function index(): Response
     {
         return $this->render('maintenance/index.html.twig', [

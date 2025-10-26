@@ -21,7 +21,7 @@ class UtilisateurManager implements UtilisateurManagerInterface
         $utilisateur->setPassword($this->passwordHasher->hashPassword($utilisateur, $plainPassword));
     }
 
-    private function sauvegarderPhotoProfil(User $utilisateur, ?UploadedFile $fichierPhotoProfil) : void {
+    public function sauvegarderPhotoProfil(User $utilisateur, ?UploadedFile $fichierPhotoProfil) : void {
         if($fichierPhotoProfil != null) {
             $fileName =  hash("SHA256",strtolower(trim($utilisateur->getEmail()))) . '.' . $fichierPhotoProfil->guessExtension();
             try {
