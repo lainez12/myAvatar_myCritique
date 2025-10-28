@@ -11,8 +11,8 @@ https://gitlabinfo.iutmontp.univ-montp2.fr/symfony/my-avatar
   * Créez vous un compte ( vous pourrez modifier vos informations par la suite )
   * Connectez vous, puis copiez le lien de votre image
 * Admin
-  * créer un compte admin avec la commande php console/bin user:create, suivez les instructions
-  * supprimez un compte avec php console/bin user:delete, suivez les instructions
+  * créez un compte admin avec la commande php console/bin user:create, suivez les instructions
+  * supprimez un compte avec php console/bin user:delete login
 
 ## Récapitulatif de l’investissement de chaque membre du groupe :
 
