@@ -48,7 +48,7 @@ class AuthenticationEventListener
             $response = new JsonResponse([
                 'status' => 'success',
                 'message' => 'Connexion réussie !',
-                'redirect' => $this->urlGenerator->generate('app_home')
+                'redirect' => $this->urlGenerator->generate('home')
             ]);
 
             $event->setResponse($response);

@@ -62,7 +62,7 @@ class UserControllerOLD extends AbstractController
                 $em->flush();
 
                 $this->addFlash('success', 'Utilisateur créé !');
-                return $this->redirectToRoute('app_home');
+                return $this->redirectToRoute('home');
             }
         }
 
@@ -116,7 +116,7 @@ class UserControllerOLD extends AbstractController
         $user = $userRepository->find($userId);
         if (!$user) {
             $this->addFlash('danger', 'Utilisateur non trouvé.');
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('home');
         }
 
         $roles = $user->getRoles();
@@ -134,6 +134,6 @@ class UserControllerOLD extends AbstractController
         $user->setRoles($roles);
         $entityManager->flush();
 
-        return $this->redirectToRoute('app_home');
+        return $this->redirectToRoute('home');
     }
 }
