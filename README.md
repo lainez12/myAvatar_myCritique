@@ -30,3 +30,6 @@ https://gitlabinfo.iutmontp.univ-montp2.fr/symfony/my-avatar
 #### Installation
 
 Rentrez dans le containeur de Symfony, créez la base de donné & effectuer les migrations
+
+
+[Voir plus de detaille des commandes](https://webinfo.iutmontp.univ-montp2.fr/~lainezw/my-avatar/public/text.txt)
