@@ -1,5 +1,6 @@
 services:
   apache:
+    container_name: apache_my_avatar_q5
     build:
       context: ./docker/apache
       dockerfile: Dockerfile
