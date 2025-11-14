@@ -32,8 +32,13 @@ https://gitlabinfo.iutmontp.univ-montp2.fr/symfony/my-avatar
 Rentrez dans le containeur de Symfony, créez la base de donné & effectuer les migrations
 
 1 : clonez le projet : `git clone git@gitlabinfo.iutmontp.univ-montp2.fr:symfony/my-avatar.git`
+
 2 : Faire `docker compose up --build`
+
 3 : entrez la commande : `docker exec -it apache_my_avatar_q5 chmod +x /var/www/html/script_init.bash`
+
 4 : et enfin cette commande : `docker exec -it apache_my_avatar_q5 /var/www/html/script_init.bash`
+
 5 : et finalement créez votre utilisateur admin avec  `docker exec -it apache_my_avatar_q5 php bin/console user:create`
+
 6 : félicitation ! vous pouvez vous rendre sur http://localhost:8888/public :)
