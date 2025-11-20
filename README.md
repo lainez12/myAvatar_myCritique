@@ -1,5 +1,8 @@
 ## README.md
 
+## lien du site 
+https://webinfo.iutmontp.univ-montp2.fr/~chabauda/my-avatar/my_avatar/public/
+
 ### lien du dépôt
 
 https://gitlabinfo.iutmontp.univ-montp2.fr/symfony/my-avatar
