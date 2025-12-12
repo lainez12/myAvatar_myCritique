@@ -48,6 +48,9 @@ RUN cp $PHP_INI_DIR/php.ini-development $PHP_INI_DIR/conf.d/php.ini
 RUN pecl install xdebug && \
     docker-php-ext-enable xdebug
 
+RUN docker-php-ext-install pdo_mysql
+
+
 # Configure Xdebug for remote debugging
 RUN echo "\
 zend_extension=/usr/local/lib/php/extensions/no-debug-non-zts-20230831/xdebug.so\n\

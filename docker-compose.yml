@@ -1,3 +1,5 @@
+version: "3.9"
+
 services:
   apache:
     container_name: apache_my_avatar_q5
@@ -11,15 +13,34 @@ services:
     extra_hosts:
       - host.docker.internal:host-gateway
     depends_on:
-      - postgre
+      - mysql
 
-  postgre:
-    build:
-      context: ./docker/postgre
-      dockerfile: Dockerfile
-    ports:
-      - "5432:5432"
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_my_avatar
+    restart: always
     environment:
-      POSTGRES_USER: userbd
-      POSTGRES_PASSWORD: changeme
-      POSTGRES_DB: my_avatar
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: my_avatar
+      MYSQL_USER: userbd
+      MYSQL_PASSWORD: changeme
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin_my_avatar
+    restart: always
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: userbd
+      PMA_PASSWORD: changeme
+    ports:
+      - "8080:80"
+    depends_on:
+      - mysql
+
+volumes:
+  mysql_data:
