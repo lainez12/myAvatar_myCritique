@@ -34,23 +34,17 @@ class UserVoter extends Voter
         /** @var User $subjectUser */
         $subjectUser = $subject;
 
-        // Self can edit/delete self
         if ($user === $subjectUser) {
             return true;
         }
 
         if ($this->security->isGranted('ROLE_ADMIN')) {
-            // Admin can delete any account EXCEPT another admin
             if ($attribute === self::DELETE) {
                 if (in_array('ROLE_ADMIN', $subjectUser->getRoles())) {
                     return false; 
                 }
                 return true;
             }
-            // Admin can edit any user? Prompt doesn't explicitly say, but usually yes.
-            // "Les utilisateurs... s’inscrire... modifier les informations de leurs comptes"
-            // "Les administrateurs peuvent supprimer n’importe quel compte..."
-            // Let's allow Admin to edit too.
             return true;
         }
 

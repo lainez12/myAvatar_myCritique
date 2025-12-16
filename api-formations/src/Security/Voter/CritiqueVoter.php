@@ -34,7 +34,6 @@ class CritiqueVoter extends Voter
         /** @var Critique $critique */
         $critique = $subject;
 
-        // Admin can always delete
         if ($this->security->isGranted('ROLE_ADMIN')) {
              return true;
         }
@@ -42,7 +41,6 @@ class CritiqueVoter extends Voter
         switch ($attribute) {
             case self::EDIT:
             case self::DELETE:
-                // Author can edit/delete their own
                 return $user === $critique->getAuthor();
         }
 
