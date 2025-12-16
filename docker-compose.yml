@@ -15,6 +15,22 @@ services:
     depends_on:
       - mysql
 
+  api:
+    container_name: api_formations
+    build:
+      context: ./docker/apache
+      dockerfile: Dockerfile
+    ports:
+      - "8081:80"
+    volumes:
+      - ./api-formations:/var/www/html
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    depends_on:
+      - mysql
+    environment:
+      DATABASE_URL: "mysql://root:root@mysql:3306/formations_db?serverVersion=8.0"
+
   mysql:
     image: mysql:8.0
     container_name: mysql_my_avatar

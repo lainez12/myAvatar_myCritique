@@ -1,0 +1,32 @@
+
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: api_formations
+    ports:
+      - "8081:80"
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - database
+    environment:
+      DATABASE_URL: "mysql://root:root@database:3306/formations_db?serverVersion=8.0"
+      APP_ENV: dev
+      APP_SECRET: 69c73bf35201083aa42624538e45ac87
+
+  database:
+    image: mysql:8.0
+    container_name: db_formations
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: formations_db
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data:
