@@ -71,6 +71,11 @@ class Formation
     #[Assert\Choice(choices: ['PENDING', 'PUBLISHED'])]
     private ?string $status = 'PENDING';
 
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['formation:read', 'formation:write'])]
+    #[Assert\Url]
+    private ?string $link = null;
+
     #[ORM\ManyToOne(inversedBy: 'formations')]
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['formation:read', 'formation:write'])]
@@ -150,6 +155,18 @@ class Formation
         return $this;
     }
 
+    public function getLink(): ?string
+    {
+        return $this->link;
+    }
+
+    public function setLink(?string $link): self
+    {
+        $this->link = $link;
+
+        return $this;
+    }
+
     public function getAuthor(): ?User
     {
         return $this->author;
@@ -183,7 +200,6 @@ class Formation
     public function removeCritique(Critique $critique): self
     {
         if ($this->critiques->removeElement($critique)) {
-            // set the owning side to null (unless already changed)
             if ($critique->getFormation() === $this) {
                 $critique->setFormation(null);
             }

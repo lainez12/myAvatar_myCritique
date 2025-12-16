@@ -30,7 +30,6 @@ class AuthenticationSuccessListener
         $data['roles'] = $user->getRoles();
 
         if (array_key_exists('token', $data)) {
-             // Decode JWT to get expiration
             $jwt = $this->jwtManager->parse($data['token']);
             if (isset($jwt['exp'])) {
                 $data['token_exp'] = $jwt['exp'];
