@@ -7,8 +7,12 @@ lexik_jwt_authentication:
         BEARER: ~
 
     token_extractors:
+        # authorization_header:
+        #     enabled: true
+        #     prefix:  Bearer
+        #     name:    Authorization
         cookie:
-            enabled: true
+            enabled: false
             name: BEARER
             
     blocklist_token:

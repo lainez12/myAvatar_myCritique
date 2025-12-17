@@ -39,6 +39,6 @@ security:
                 delete_cookies: ['BEARER']
 
     access_control:
+        - { path: ^/api,       roles: PUBLIC_ACCESS }
         - { path: ^/api/login, roles: PUBLIC_ACCESS }
         - { path: ^/api/token/refresh, roles: PUBLIC_ACCESS }
-        - { path: ^/api,       roles: PUBLIC_ACCESS }

@@ -36,6 +36,7 @@ use ApiPlatform\OpenApi\Model\Operation;
                 description: 'Retrieves formations favorited by the current user.'
             )
         ),
+        new Post(security: "is_granted('ROLE_USER')"),
         new Delete()
     ]
 )]
