@@ -90,7 +90,7 @@ class Critique
     #[ORM\Column(type: 'date_immutable')]
     #[ApiProperty(description: 'date of issue of the critique')]
     #[Assert\NotNull]
-    #[Assert\LessThanOrEqual('today')]
+    //#[Assert\LessThanOrEqual('today')]
     #[Groups(['formation:read', 'critique:read', 'critique:write'])]
     private ?DateTimeImmutable $issuedAt = null;
 

@@ -106,7 +106,7 @@ class Formation
     #[ORM\Column(type: 'date_immutable')]
     #[ApiProperty(description: 'date of issue of the formation')]
     #[Assert\NotNull]
-    #[Assert\LessThanOrEqual('today')]
+    //#[Assert\LessThanOrEqual('today')]
     #[Groups(['formation:read', 'formation:write'])]
     private ?DateTimeImmutable $issuedAt = null;
 

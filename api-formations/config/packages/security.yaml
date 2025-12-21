@@ -54,4 +54,4 @@ security:
         - { path: ^/api/users, roles: PUBLIC_ACCESS, methods: [POST] }
         - { path: ^/api/critiques, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/formations, roles: PUBLIC_ACCESS, methods: [GET] }
-        - { path: ^/api, roles: API_ACCESS_ROLE }
+        - { path: ^/api, roles: ROLE_USER }

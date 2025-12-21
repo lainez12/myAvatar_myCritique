@@ -7,6 +7,13 @@ DirectoryIndex index.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Forward Authorization header so JWT is available to PHP
+    SetEnvIf Authorization ".+" HTTP_AUTHORIZATION=$0
+
+    # Ensure Authorization header reaches PHP for JWT auth
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
     RewriteCond %{REQUEST_FILENAME} -f
     RewriteRule ^ - [L]
 
