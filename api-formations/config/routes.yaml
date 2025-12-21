@@ -4,8 +4,8 @@ controllers:
         namespace: App\Controller
     type: attribute
 
-api_login_check:
-    path: /api/login_check
+api_login:
+    path: /api/login
     methods: ['POST']
 
 api_token_refresh:

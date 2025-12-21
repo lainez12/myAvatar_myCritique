@@ -17,6 +17,14 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
+use DateTimeImmutable;
+
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+
+use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Doctrine\Orm\Filter\OrderFilter;
+
 #[ORM\Entity]
 #[ApiResource(
     operations: [
@@ -38,6 +46,15 @@ use Symfony\Component\Validator\Constraints as Assert;
     normalizationContext: ['groups' => ['critique:read']],
     denormalizationContext: ['groups' => ['critique:write']]
 )]
+#[ApiFilter(SearchFilter::class, properties: [
+    'name' => 'partial', // exact, partial, start, end, word_start
+    'rating' => 'partial',
+    'author.username' => 'partial',
+    'author.email' => 'partial',
+    'formation.id' => 'partial',
+    'issuedAt' => 'partial',
+])]
+#[ApiFilter(OrderFilter::class, properties: ['id', 'issuedAt'])]
 class Critique
 {
     #[ORM\Id]
@@ -69,6 +86,13 @@ class Critique
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['critique:read', 'critique:write'])]
     private ?User $author = null;
+
+    #[ORM\Column(type: 'date_immutable')]
+    #[ApiProperty(description: 'date of issue of the critique')]
+    #[Assert\NotNull]
+    #[Assert\LessThanOrEqual('today')]
+    #[Groups(['formation:read', 'critique:read', 'critique:write'])]
+    private ?DateTimeImmutable $issuedAt = null;
 
     public function getId(): ?int
     {
@@ -131,6 +155,18 @@ class Critique
     public function setAuthor(?User $author): self
     {
         $this->author = $author;
+
+        return $this;
+    }
+
+    public function getIssuedAt(): ?DateTimeImmutable
+    {
+        return $this->issuedAt;
+    }
+
+    public function setIssuedAt(DateTimeImmutable $issuedAt): self
+    {
+        $this->issuedAt = $issuedAt;
 
         return $this;
     }

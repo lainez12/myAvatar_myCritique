@@ -21,6 +21,14 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\OpenApi\Model\Operation;
 
+use DateTimeImmutable;
+
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+
+use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Doctrine\Orm\Filter\OrderFilter;
+
 #[ORM\Entity]
 #[ApiResource(
     normalizationContext: ['groups' => ['formation:read']],
@@ -40,6 +48,15 @@ use ApiPlatform\OpenApi\Model\Operation;
         new Delete()
     ]
 )]
+#[ApiFilter(SearchFilter::class, properties: [
+    'name' => 'partial', // exact, partial, start, end, word_start
+    'school' => 'partial',
+    'author.username' => 'partial',
+    'author.email' => 'partial',
+    'critiques.id' => 'partial',
+    'issuedAt' => 'partial',
+])]
+#[ApiFilter(OrderFilter::class, properties: ['id', 'issuedAt'])]
 class Formation
 {
     #[ORM\Id]
@@ -85,6 +102,13 @@ class Formation
     #[ORM\OneToMany(mappedBy: 'formation', targetEntity: Critique::class, orphanRemoval: true)]
     #[Groups(['formation:read'])]
     private Collection $critiques;
+
+    #[ORM\Column(type: 'date_immutable')]
+    #[ApiProperty(description: 'date of issue of the formation')]
+    #[Assert\NotNull]
+    #[Assert\LessThanOrEqual('today')]
+    #[Groups(['formation:read', 'formation:write'])]
+    private ?DateTimeImmutable $issuedAt = null;
 
     public function __construct()
     {
@@ -176,6 +200,18 @@ class Formation
     public function setAuthor(?User $author): self
     {
         $this->author = $author;
+
+        return $this;
+    }
+
+    public function getIssuedAt(): ?DateTimeImmutable
+    {
+        return $this->issuedAt;
+    }
+
+    public function setIssuedAt(DateTimeImmutable $issuedAt): self
+    {
+        $this->issuedAt = $issuedAt;
 
         return $this;
     }

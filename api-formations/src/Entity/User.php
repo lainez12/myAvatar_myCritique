@@ -18,14 +18,24 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+
+use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Doctrine\Orm\Filter\OrderFilter;
 
 #[ORM\Entity]
 #[ORM\Table(name: '`user`')]
+#[UniqueEntity(
+    fields: ['email', 'username'],
+    message: 'Email or Username {{ value }} is ready registred.',
+    groups: ['Default', 'user:create', 'user:update']
+)]
 #[ApiResource(
     operations: [
         new Get(normalizationContext: ['groups' => ['user:read']]),
         new GetCollection(normalizationContext: ['groups' => ['user:read']]),
-        new Post(denormalizationContext: ['groups' => ['user:create']], validationContext: ['groups' => ['Default', 'user:create']], processor: UserPasswordHasherProcessor::class),
+        new Post(denormalizationContext: ['groups' => ['user:create']], validationContext: ['groups' => ['Default', 'user:create']], processor: UserPasswordHasherProcessor::class, security: true),
         new Put(denormalizationContext: ['groups' => ['user:update']], security: "is_granted('USER_EDIT', object)", processor: UserPasswordHasherProcessor::class),
         new Patch(denormalizationContext: ['groups' => ['user:update']], security: "is_granted('USER_EDIT', object)", processor: UserPasswordHasherProcessor::class),
         new Delete(security: "is_granted('USER_DELETE', object)")
@@ -33,6 +43,12 @@ use Symfony\Component\Validator\Constraints as Assert;
     normalizationContext: ['groups' => ['user:read']],
     denormalizationContext: ['groups' => ['user:create', 'user:update']]
 )]
+#[ApiFilter(SearchFilter::class, properties: [
+    'email' => 'partial', // exact, partial, start, end, word_start
+    'username' => 'partial',
+    'critiques.id' => 'partial',
+])]
+#[ApiFilter(OrderFilter::class, properties: ['id'])]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -40,7 +56,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     #[Groups(['user:read'])]
     private ?int $id = null;
-
+    
     #[ORM\Column(length: 180, unique: true)]
     #[Groups(['user:read', 'user:create', 'user:update'])]
     #[Assert\NotBlank(groups: ['user:create'])]

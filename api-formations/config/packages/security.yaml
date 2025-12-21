@@ -1,6 +1,7 @@
 security:
     password_hashers:
-        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+        App\Entity\User:
+            algorithm: auto
     
     providers:
         app_user_provider:
@@ -16,14 +17,18 @@ security:
         login:
             pattern: ^/api/login
             stateless: true
+            provider: app_user_provider
             json_login:
-                check_path: /api/login_check
+                check_path: /api/login
+                username_path: email
+                password_path: password
                 success_handler: lexik_jwt_authentication.handler.authentication_success
                 failure_handler: lexik_jwt_authentication.handler.authentication_failure
 
         api:
             pattern: ^/api
             stateless: true
+            provider: app_user_provider
             entry_point: jwt
             jwt: ~
             refresh_jwt:
@@ -38,7 +43,15 @@ security:
                 path: gesdinet_jwt_invalidate_token
                 delete_cookies: ['BEARER']
 
+    role_hierarchy:
+        ROLE_ADMIN: ['ROLE_USER']
+        ROLE_SUPER_ADMIN: ['ROLE_ADMIN']
+
     access_control:
-        - { path: ^/api,       roles: PUBLIC_ACCESS }
         - { path: ^/api/login, roles: PUBLIC_ACCESS }
+        - { path: ^/api/docs, roles: PUBLIC_ACCESS }
         - { path: ^/api/token/refresh, roles: PUBLIC_ACCESS }
+        - { path: ^/api/users, roles: PUBLIC_ACCESS, methods: [POST] }
+        - { path: ^/api/critiques, roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: ^/api/formations, roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: ^/api, roles: API_ACCESS_ROLE }
